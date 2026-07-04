@@ -1,0 +1,6 @@
+{
+  "name": "Rotaract Club of Nanganallur Elite",
+  "description": "Official portal of Rotaract Club of Nanganallur Elite - showcasing our service initiatives, member registry, projects, events, gallery, and achievements with admin CRUD controls.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

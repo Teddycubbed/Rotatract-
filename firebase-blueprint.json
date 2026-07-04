@@ -1,0 +1,145 @@
+{
+  "entities": {
+    "member": {
+      "title": "Member",
+      "description": "A club member details",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "role": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "phone": { "type": "string" },
+        "avatarUrl": { "type": "string" },
+        "department": { "type": "string" },
+        "joiningYear": { "type": "number" },
+        "status": { "type": "string", "enum": ["Active", "Alumni", "Honorary"] },
+        "bio": { "type": "string" },
+        "rank": { "type": "number" }
+      },
+      "required": ["name", "role", "email"]
+    },
+    "project": {
+      "title": "Project",
+      "description": "A community service or club project",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "category": { "type": "string", "enum": ["Community Service", "Club Service", "Professional Development", "International Service", "Vocational Service"] },
+        "status": { "type": "string", "enum": ["Upcoming", "Ongoing", "Completed"] },
+        "date": { "type": "string", "format": "date" },
+        "coverImage": { "type": "string" },
+        "content": { "type": "string" },
+        "budget": { "type": "number" },
+        "volunteerCount": { "type": "number" },
+        "impact": { "type": "string" }
+      },
+      "required": ["title", "description", "category", "status", "date"]
+    },
+    "event": {
+      "title": "Event",
+      "description": "An event or meeting organized by the club",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "date": { "type": "string", "format": "date" },
+        "startTime": { "type": "string" },
+        "endTime": { "type": "string" },
+        "location": { "type": "string" },
+        "category": { "type": "string" },
+        "coverImage": { "type": "string" },
+        "registeredCount": { "type": "number" }
+      },
+      "required": ["title", "description", "date", "startTime", "location"]
+    },
+    "galleryItem": {
+      "title": "GalleryItem",
+      "description": "An image or photo in the club gallery",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "albumName": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "caption": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "albumName", "imageUrl"]
+    },
+    "achievement": {
+      "title": "Achievement",
+      "description": "Award or recognition achieved by the club",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "date": { "type": "string", "format": "date" },
+        "category": { "type": "string" },
+        "badgeIcon": { "type": "string" },
+        "rank": { "type": "number" }
+      },
+      "required": ["title", "description", "date"]
+    },
+    "message": {
+      "title": "Message",
+      "description": "Contact form submissions from the portal",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "subject": { "type": "string" },
+        "message": { "type": "string" },
+        "status": { "type": "string", "enum": ["unread", "read", "replied"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "email", "subject", "message", "status", "createdAt"]
+    },
+    "admin": {
+      "title": "Admin",
+      "description": "Registered administrators with write/CRUD access",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "format": "email" },
+        "name": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email"]
+    }
+  },
+  "firestore": {
+    "members": {
+      "schema": "member",
+      "description": "Collection of club members"
+    },
+    "projects": {
+      "schema": "project",
+      "description": "Collection of club projects"
+    },
+    "events": {
+      "schema": "event",
+      "description": "Collection of club events"
+    },
+    "gallery": {
+      "schema": "galleryItem",
+      "description": "Collection of gallery photos"
+    },
+    "achievements": {
+      "schema": "achievement",
+      "description": "Collection of club achievements"
+    },
+    "messages": {
+      "schema": "message",
+      "description": "Contact form submissions"
+    },
+    "admins": {
+      "schema": "admin",
+      "description": "Authorized administrators list"
+    }
+  }
+}

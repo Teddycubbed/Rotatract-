@@ -1,0 +1,145 @@
+rules_version = '2';
+service cloud_firestore {
+  match /databases/{database}/documents {
+
+    // 1. Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- PRIMITIVE GLOBAL HELPERS ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.email == "ssivanesh544@gmail.com" ||
+        request.auth.token.email.matches('.*@rotaract\\.org$')
+      );
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128;
+    }
+
+    // --- SCHEMA VALIDATION HELPERS ---
+
+    function isValidMember(data) {
+      return data.name is string && data.name.size() > 0 && data.name.size() <= 100 &&
+             data.role is string && data.role.size() > 0 && data.role.size() <= 100 &&
+             data.email is string && data.email.size() > 0 && data.email.size() <= 150;
+    }
+
+    function isValidProject(data) {
+      return data.title is string && data.title.size() > 0 && data.title.size() <= 150 &&
+             data.description is string && data.description.size() > 0 && data.description.size() <= 10000 &&
+             data.category is string && (
+               data.category == "Community Service" || 
+               data.category == "Club Service" || 
+               data.category == "Professional Development" || 
+               data.category == "International Service" || 
+               data.category == "Vocational Service"
+             ) &&
+             data.status is string && (
+               data.status == "Upcoming" || 
+               data.status == "Ongoing" || 
+               data.status == "Completed"
+             ) &&
+             data.date is string && data.date.size() > 0 && data.date.size() <= 30;
+    }
+
+    function isValidEvent(data) {
+      return data.title is string && data.title.size() > 0 && data.title.size() <= 150 &&
+             data.description is string && data.description.size() > 0 && data.description.size() <= 5000 &&
+             data.date is string && data.date.size() > 0 && data.date.size() <= 30 &&
+             data.startTime is string && data.startTime.size() > 0 && data.startTime.size() <= 20 &&
+             data.location is string && data.location.size() > 0 && data.location.size() <= 200;
+    }
+
+    // Checking of image URLs is bounded to 1000 chars
+    function isValidGalleryItem(data) {
+      return data.title is string && data.title.size() > 0 && data.title.size() <= 150 &&
+             data.albumName is string && data.albumName.size() > 0 && data.albumName.size() <= 100 &&
+             data.imageUrl is string && data.imageUrl.size() > 0 && data.imageUrl.size() <= 1000;
+    }
+
+    function isValidAchievement(data) {
+      return data.title is string && data.title.size() > 0 && data.title.size() <= 150 &&
+             data.description is string && data.description.size() > 0 && data.description.size() <= 3000 &&
+             data.date is string && data.date.size() > 0 && data.date.size() <= 30;
+    }
+
+    function isValidMessage(data) {
+      return data.name is string && data.name.size() > 0 && data.name.size() <= 100 &&
+             data.email is string && data.email.size() > 0 && data.email.size() <= 150 &&
+             data.subject is string && data.subject.size() > 0 && data.subject.size() <= 200 &&
+             data.message is string && data.message.size() > 0 && data.message.size() <= 5000 &&
+             data.status is string && (data.status == "unread" || data.status == "read" || data.status == "replied");
+    }
+
+    // --- COLLECTIONS SECURITY ---
+
+    // Members
+    match /members/{memberId} {
+      allow read: if true;
+      allow create: if isAdmin() && isValidId(memberId) && isValidMember(incoming());
+      allow update: if isAdmin() && isValidMember(incoming());
+      allow delete: if isAdmin();
+    }
+
+    // Projects
+    match /projects/{projectId} {
+      allow read: if true;
+      allow create: if isAdmin() && isValidId(projectId) && isValidProject(incoming());
+      allow update: if isAdmin() && isValidProject(incoming());
+      allow delete: if isAdmin();
+    }
+
+    // Events
+    match /events/{eventId} {
+      allow read: if true;
+      allow create: if isAdmin() && isValidId(eventId) && isValidEvent(incoming());
+      allow update: if isAdmin() && isValidEvent(incoming());
+      allow delete: if isAdmin();
+    }
+
+    // Gallery
+    match /gallery/{galleryId} {
+      allow read: if true;
+      allow create: if isAdmin() && isValidId(galleryId) && isValidGalleryItem(incoming());
+      allow update: if isAdmin() && isValidGalleryItem(incoming());
+      allow delete: if isAdmin();
+    }
+
+    // Achievements
+    match /achievements/{achievementId} {
+      allow read: if true;
+      allow create: if isAdmin() && isValidId(achievementId) && isValidAchievement(incoming());
+      allow update: if isAdmin() && isValidAchievement(incoming());
+      allow delete: if isAdmin();
+    }
+
+    // Messages (Contact)
+    match /messages/{messageId} {
+      allow read: if isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(messageId) && isValidMessage(incoming()) && incoming().status == "unread";
+      allow update: if isAdmin() && isValidMessage(incoming());
+      allow delete: if isAdmin();
+    }
+
+    // Admins
+    match /admins/{adminId} {
+      allow read: if isSignedIn();
+    }
+  }
+}
